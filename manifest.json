@@ -1,10 +1,10 @@
 {
   "id": "obsidian-auto-link-title",
   "name": "Auto Link Title",
-  "version": "1.5.5",
+  "version": "1.5.6",
   "minAppVersion": "0.12.17",
   "description": "This plugin automatically fetches the titles of links from the web",
-  "author": "Matt Furden [Caffa]",
+  "author": "Matt Furden [Pamela Wang]",
   "authorUrl": "https://github.com/zolrath",
   "isDesktopOnly": false
 }
