@@ -42,7 +42,7 @@ describe("getYouTubeOEmbedUrl matching", () => {
     );
     const outer = new URL(result);
     assert.deepEqual([...outer.searchParams.keys()].sort(), ["format", "url"]);
-    const inner = decodeURIComponent(outer.searchParams.get("url"));
+    const inner = outer.searchParams.get("url");
     assert.ok(inner.includes("si=abc123XYZ"), "si stays inside the encoded url param");
   });
 
@@ -53,6 +53,9 @@ describe("getYouTubeOEmbedUrl matching", () => {
     "https://music.youtube.com/watch?si=only",
     "https://evil.com/music.youtube.com/watch?v=dQw4w9WgXcQ",
     "https://notmusic.youtube.com/watch?v=dQw4w9WgXcQ",
+    "https://user:pass@youtube.com/watch?v=dQw4w9WgXcQ",
+    "https://youtube.com:8443/watch?v=dQw4w9WgXcQ",
+    "https://youtu.be/a/b",
     "not a valid url",
   ];
 
@@ -90,6 +93,40 @@ describe("getYouTubeOEmbedTitle with mock fetcher", () => {
       fetcher
     );
     assert.equal(title, "Never Gonna Give You Up");
+  });
+
+  test("fetcher receives exactly getYouTubeOEmbedUrl's output", async () => {
+    const url = "https://youtu.be/dQw4w9WgXcQ?si=xyz";
+    let received = null;
+    const fetcher = async (endpoint) => {
+      received = endpoint;
+      return { status: 200, json: { title: "t" } };
+    };
+    await getYouTubeOEmbedTitle(url, fetcher);
+    assert.equal(received, getYouTubeOEmbedUrl(url));
+  });
+
+  test("200 with response.json happy path returns title", async () => {
+    const fetcher = async () => ({ status: 200, json: { title: "Real Song Title" } });
+    const title = await getYouTubeOEmbedTitle(
+      "https://www.youtube.com/watch?v=dQw4w9WgXcQ",
+      fetcher
+    );
+    assert.equal(title, "Real Song Title");
+  });
+
+  test("response.json getter throwing (Obsidian requestUrl on non-JSON 200) returns empty", async () => {
+    const fetcher = async () => ({
+      status: 200,
+      get json() {
+        throw new Error("Response is not JSON");
+      },
+    });
+    const title = await getYouTubeOEmbedTitle(
+      "https://www.youtube.com/watch?v=dQw4w9WgXcQ",
+      fetcher
+    );
+    assert.equal(title, "");
   });
 
   test("404 returns empty", async () => {
