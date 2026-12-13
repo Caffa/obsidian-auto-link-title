@@ -1,8 +1,9 @@
 import { CheckIf } from "checkif";
 import { EditorExtensions } from "editor-enhancements";
-import { Editor, Plugin, Notice } from "obsidian";
+import { Editor, Plugin, Notice, requestUrl } from "obsidian";
 import getPageTitle from "scraper";
 import getElectronPageTitle from "electron-scraper";
+import { getYouTubeOEmbedTitle } from "./youtube-oembed";
 import {
   AutoLinkTitleSettingTab,
   AutoLinkTitleSettings,
@@ -341,6 +342,13 @@ export default class AutoLinkTitle extends Plugin {
       let title = "";
       title = await this.fetchUrlTitleViaLinkPreview(url);
       console.log(`Title via Link Preview: ${title}`);
+
+      if (title === "") {
+        title = await getYouTubeOEmbedTitle(url, (endpoint) => requestUrl(endpoint));
+        if (title !== "") {
+          console.log(`Title via YouTube oEmbed: ${title}`);
+        }
+      }
 
       if (title === "") {
         console.log("Title via Link Preview failed, falling back to scraper");
