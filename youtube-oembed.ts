@@ -6,7 +6,9 @@ export interface OEmbedResponse {
 
 export type OEmbedFetcher = (url: string) => Promise<OEmbedResponse>;
 
-export function getYouTubeOEmbedUrl(rawUrl: string): string | null {
+export type MusicPrefixMode = "text" | "emoji" | "none";
+
+function parseNormalizedUrl(rawUrl: string): URL | null {
   let input = rawUrl.trim();
   if (input === "") {
     return null;
@@ -24,15 +26,26 @@ export function getYouTubeOEmbedUrl(rawUrl: string): string | null {
   if (parsed.username !== "" || parsed.password !== "" || parsed.port !== "") {
     return null;
   }
+  return parsed;
+}
+
+function hasWatchVideoParam(parsed: URL): boolean {
+  const v = parsed.searchParams.get("v");
+  return parsed.pathname === "/watch" && v !== null && v !== "";
+}
+
+export function getYouTubeOEmbedUrl(rawUrl: string): string | null {
+  const parsed = parseNormalizedUrl(rawUrl);
+  if (!parsed) {
+    return null;
+  }
 
   const host = parsed.hostname.toLowerCase();
   let matched = false;
   if (host === "music.youtube.com") {
-    matched =
-      parsed.pathname === "/watch" && parsed.searchParams.get("v") !== null && parsed.searchParams.get("v") !== "";
+    matched = hasWatchVideoParam(parsed);
   } else if (host === "youtube.com" || host === "www.youtube.com" || host === "m.youtube.com") {
-    const isWatch =
-      parsed.pathname === "/watch" && parsed.searchParams.get("v") !== null && parsed.searchParams.get("v") !== "";
+    const isWatch = hasWatchVideoParam(parsed);
     const isShortsOrLive = /^\/(shorts|live)\/[^/]+$/.test(parsed.pathname);
     matched = isWatch || isShortsOrLive;
   } else if (host === "youtu.be") {
@@ -44,6 +57,26 @@ export function getYouTubeOEmbedUrl(rawUrl: string): string | null {
   }
 
   return `https://www.youtube.com/oembed?url=${encodeURIComponent(parsed.toString())}&format=json`;
+}
+
+export function isYouTubeMusicUrl(rawUrl: string): boolean {
+  const parsed = parseNormalizedUrl(rawUrl);
+  return (
+    parsed !== null &&
+    parsed.hostname.toLowerCase() === "music.youtube.com" &&
+    hasWatchVideoParam(parsed)
+  );
+}
+
+export function formatMusicTitle(
+  title: string,
+  mode: MusicPrefixMode,
+  isMusic: boolean
+): string {
+  if (!isMusic || mode === "none") {
+    return title;
+  }
+  return mode === "emoji" ? `🎵 ${title}` : `Music - ${title}`;
 }
 
 export async function getYouTubeOEmbedTitle(

@@ -1,6 +1,11 @@
 import { test, describe } from "node:test";
 import assert from "node:assert/strict";
-import { getYouTubeOEmbedUrl, getYouTubeOEmbedTitle } from "../youtube-oembed.ts";
+import {
+  getYouTubeOEmbedUrl,
+  getYouTubeOEmbedTitle,
+  isYouTubeMusicUrl,
+  formatMusicTitle,
+} from "../youtube-oembed.ts";
 
 const PREFIX = "https://www.youtube.com/oembed?url=";
 const SUFFIX = "&format=json";
@@ -185,6 +190,62 @@ describe("getYouTubeOEmbedTitle with mock fetcher", () => {
       })),
       ""
     );
+  });
+});
+
+describe("isYouTubeMusicUrl", () => {
+  const truthy = [
+    "https://music.youtube.com/watch?v=dQw4w9WgXcQ",
+    "https://music.youtube.com/watch?v=dQw4w9WgXcQ&si=abc123XYZ",
+    "https://music.youtube.com/watch?feature=share&v=dQw4w9WgXcQ",
+    "music.youtube.com/watch?v=dQw4w9WgXcQ",
+  ];
+
+  for (const url of truthy) {
+    test(`true: ${url}`, () => {
+      assert.equal(isYouTubeMusicUrl(url), true);
+    });
+  }
+
+  const falsy = [
+    "https://www.youtube.com/watch?v=dQw4w9WgXcQ",
+    "https://m.youtube.com/watch?v=dQw4w9WgXcQ",
+    "https://youtu.be/dQw4w9WgXcQ",
+    "https://www.youtube.com/shorts/dQw4w9WgXcQ",
+    "https://music.youtube.com/playlist?list=PL123",
+    "https://music.youtube.com/",
+    "https://music.youtube.com/watch?si=only",
+    "https://example.com/watch?v=dQw4w9WgXcQ",
+    "not a valid url",
+    "",
+  ];
+
+  for (const url of falsy) {
+    test(`false: ${url}`, () => {
+      assert.equal(isYouTubeMusicUrl(url), false);
+    });
+  }
+});
+
+describe("formatMusicTitle", () => {
+  const title = "Ex's & Oh's";
+
+  test("text mode prefixes music title", () => {
+    assert.equal(formatMusicTitle(title, "text", true), `Music - ${title}`);
+  });
+
+  test("emoji mode prefixes music title", () => {
+    assert.equal(formatMusicTitle(title, "emoji", true), `🎵 ${title}`);
+  });
+
+  test("none mode leaves music title unchanged", () => {
+    assert.equal(formatMusicTitle(title, "none", true), title);
+  });
+
+  test("non-music titles are never prefixed in any mode", () => {
+    assert.equal(formatMusicTitle(title, "text", false), title);
+    assert.equal(formatMusicTitle(title, "emoji", false), title);
+    assert.equal(formatMusicTitle(title, "none", false), title);
   });
 });
 

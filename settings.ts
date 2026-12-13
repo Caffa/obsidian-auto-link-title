@@ -1,6 +1,7 @@
 import AutoLinkTitle from "main";
 import { App, PluginSettingTab, Setting } from "obsidian";
 import { Notice } from "obsidian";
+import { MusicPrefixMode } from "youtube-oembed";
 
 export interface AutoLinkTitleSettings {
   regex: RegExp;
@@ -16,6 +17,7 @@ export interface AutoLinkTitleSettings {
   useNewScraper: boolean;
   linkPreviewApiKey: string;
   useBetterPasteId: boolean;
+  musicPrefix: MusicPrefixMode;
 }
 
 export const DEFAULT_SETTINGS: AutoLinkTitleSettings = {
@@ -36,6 +38,7 @@ export const DEFAULT_SETTINGS: AutoLinkTitleSettings = {
   useNewScraper: false,
   linkPreviewApiKey: "",
   useBetterPasteId: false,
+  musicPrefix: "text",
 };
 
 export class AutoLinkTitleSettingTab extends PluginSettingTab {
@@ -171,6 +174,23 @@ export class AutoLinkTitleSettingTab extends PluginSettingTab {
             } else {
               this.plugin.settings.linkPreviewApiKey = trimmedValue;
             }
+            await this.plugin.saveSettings();
+          })
+      );
+
+    new Setting(containerEl)
+      .setName("YouTube Music title prefix")
+      .setDesc(
+        "Prefix applied to titles fetched from music.youtube.com links so you can tell they are music."
+      )
+      .addDropdown((val) =>
+        val
+          .setValue(this.plugin.settings.musicPrefix)
+          .addOption("text", "Music - ")
+          .addOption("emoji", "🎵 ")
+          .addOption("none", "None")
+          .onChange(async (value) => {
+            this.plugin.settings.musicPrefix = value as MusicPrefixMode;
             await this.plugin.saveSettings();
           })
       );
