@@ -4,7 +4,7 @@
   "version": "1.5.5",
   "minAppVersion": "0.12.17",
   "description": "This plugin automatically fetches the titles of links from the web",
-  "author": "Matt Furden",
+  "author": "Matt Furden [Caffa]",
   "authorUrl": "https://github.com/zolrath",
   "isDesktopOnly": false
 }
