@@ -12,6 +12,7 @@ discord_channel: https://discord.com/channels/1486966847810043924/15816860151675
 - 26 node:test tests pass (URL matching, error fallbacks, 2 live oEmbed fetches returning real song titles); `npm run build` clean.
 - Upstream PR opened: https://github.com/zolrath/obsidian-auto-link-title/pull/181 (upstream repo unmaintained since Dec 2024 — this fork is the practical install source).
 - Two review rounds (analytic + deep): APPROVED, safe for production vaults. Hardening applied: userinfo/port rejection, silent fall-through on private-video 404s (`requestUrl throw:false`), anchored path regexes; 32 tests pass including live fetches.
+- Released **1.5.6** on the fork (2026-12-14): [release page](https://github.com/Caffa/obsidian-auto-link-title/releases/tag/1.5.6) with main.js/manifest.json/styles.css assets; author credit is `Matt Furden [Pamela Wang]`. Confirmed working in real Obsidian paste test. All five vaults run the released build (checksum `a25d7c50`, deterministic across rebuilds).
 - 2026-12-14: fork `main` merged the fix branch and adds `CHORE:` commit setting manifest author to `Matt Furden [Caffa]` (kept off the PR branch). All five vaults (ZettelPublish, Journal, SupremeVault-2026, Novel-Writing, TestPlugin) clean-replaced (folder deleted + recreated, `data.json` settings preserved), checksums verified.
 - Fix build deployed (checksums verified) to both production vaults (ZettelPublish, Journal) on 2026-12-14; old build backed up as `main.js.bak-v1.5.5` in each vault. TestPlugin sandbox also has it.
 
