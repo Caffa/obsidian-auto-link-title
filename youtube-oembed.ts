@@ -21,7 +21,7 @@ export function getYouTubeOEmbedUrl(rawUrl: string): string | null {
   } catch {
     return null;
   }
-  if (parsed.protocol !== "http:" && parsed.protocol !== "https:") {
+  if (parsed.username !== "" || parsed.password !== "" || parsed.port !== "") {
     return null;
   }
 
@@ -33,10 +33,10 @@ export function getYouTubeOEmbedUrl(rawUrl: string): string | null {
   } else if (host === "youtube.com" || host === "www.youtube.com" || host === "m.youtube.com") {
     const isWatch =
       parsed.pathname === "/watch" && parsed.searchParams.get("v") !== null && parsed.searchParams.get("v") !== "";
-    const isShortsOrLive = /^\/(shorts|live)\/[^/]+/.test(parsed.pathname);
+    const isShortsOrLive = /^\/(shorts|live)\/[^/]+$/.test(parsed.pathname);
     matched = isWatch || isShortsOrLive;
   } else if (host === "youtu.be") {
-    matched = /^\/[^/]+/.test(parsed.pathname);
+    matched = /^\/[^/]+$/.test(parsed.pathname);
   }
 
   if (!matched) {

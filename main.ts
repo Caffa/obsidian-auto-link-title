@@ -3,7 +3,7 @@ import { EditorExtensions } from "editor-enhancements";
 import { Editor, Plugin, Notice, requestUrl } from "obsidian";
 import getPageTitle from "scraper";
 import getElectronPageTitle from "electron-scraper";
-import { getYouTubeOEmbedTitle } from "./youtube-oembed";
+import { getYouTubeOEmbedTitle } from "youtube-oembed";
 import {
   AutoLinkTitleSettingTab,
   AutoLinkTitleSettings,
@@ -344,7 +344,9 @@ export default class AutoLinkTitle extends Plugin {
       console.log(`Title via Link Preview: ${title}`);
 
       if (title === "") {
-        title = await getYouTubeOEmbedTitle(url, (endpoint) => requestUrl(endpoint));
+        title = await getYouTubeOEmbedTitle(url, (endpoint) =>
+          requestUrl({ url: endpoint, throw: false })
+        );
         if (title !== "") {
           console.log(`Title via YouTube oEmbed: ${title}`);
         }
