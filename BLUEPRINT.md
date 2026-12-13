@@ -1,0 +1,24 @@
+---
+title: obsidian-auto-link-title (fork)
+one_liner: Fork of the Auto Link Title Obsidian plugin that fixes YouTube Music links resolving to "YouTube Music" instead of the song name.
+status: active
+updated: 2026-12-13
+discord_channel: https://discord.com/channels/1486966847810043924/1581686015167569981
+---
+
+## Where it stands
+
+- Branch `fix/youtube-oembed-titles` adds `youtube-oembed.ts`: YouTube oEmbed lookup (covers `music.youtube.com`, `youtube.com`, `m.youtube.com`, `youtu.be`, `/shorts`, `/live`) wired into `main.ts::fetchUrlTitle()` so the default Electron scraper path benefits too.
+- 26 node:test tests pass (URL matching, error fallbacks, 2 live oEmbed fetches returning real song titles); `npm run build` clean.
+- Upstream PR opened: https://github.com/zolrath/obsidian-auto-link-title/pull/181 (upstream repo unmaintained since Dec 2024 — this fork is the practical install source).
+- Two review rounds (analytic + deep): APPROVED, safe for production vaults. Hardening applied: userinfo/port rejection, silent fall-through on private-video 404s (`requestUrl throw:false`), anchored path regexes; 32 tests pass including live fetches.
+- 2026-12-14: fork `main` merged the fix branch and adds `CHORE:` commit setting manifest author to `Matt Furden [Caffa]` (kept off the PR branch). All five vaults (ZettelPublish, Journal, SupremeVault-2026, Novel-Writing, TestPlugin) clean-replaced (folder deleted + recreated, `data.json` settings preserved), checksums verified.
+- Fix build deployed (checksums verified) to both production vaults (ZettelPublish, Journal) on 2026-12-14; old build backed up as `main.js.bak-v1.5.5` in each vault. TestPlugin sandbox also has it.
+
+## Log
+
+### 2026-12-13 — Root cause, fix, tests, upstream PR
+
+Diagnosed why YT Music pastes show "YouTube Music": the default Electron scraper reads the page title at `did-finish-load`, racing YT Music's SPA which rewrites `document.title` during hydration (it used to win the race before). Verified YouTube's oEmbed endpoint accepts `music.youtube.com` URLs directly, implemented the fix, added a standalone `.mjs` test suite, opened upstream PR #181 (complements open PR #176 which misses music.youtube.com and only patches the new-scraper path). Research memo: `Content/research/obsidian-auto-link-title-ytmusic-research.md`.
+
+Next: Pamela manually pastes a YT Music link in the TestPlugin vault to confirm in-app behavior, then deploy `main.js` to the production vaults (ZettelPublish, Journal) with a backup.
