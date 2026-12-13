@@ -18,6 +18,10 @@ discord_channel: https://discord.com/channels/1486966847810043924/15816860151675
 
 ## Log
 
+### 2026-12-14 — 1.6.0: music prefix feature
+
+Added `musicPrefix` setting (`Music - ` default / `🎵 ` / `None`) applied only to `music.youtube.com` titles via new `isYouTubeMusicUrl` + `formatMusicTitle` helpers; released [1.6.0](https://github.com/Caffa/obsidian-auto-link-title/releases/tag/1.6.0) and clean-deployed to all five vaults (checksum `b1a70c90`, 50/50 tests incl. live fetches, analytic review SHIP). Requires an Obsidian restart to load.
+
 ### 2026-12-13 — Root cause, fix, tests, upstream PR
 
 Diagnosed why YT Music pastes show "YouTube Music": the default Electron scraper reads the page title at `did-finish-load`, racing YT Music's SPA which rewrites `document.title` during hydration (it used to win the race before). Verified YouTube's oEmbed endpoint accepts `music.youtube.com` URLs directly, implemented the fix, added a standalone `.mjs` test suite, opened upstream PR #181 (complements open PR #176 which misses music.youtube.com and only patches the new-scraper path). Research memo: `Content/research/obsidian-auto-link-title-ytmusic-research.md`.
