@@ -34,6 +34,15 @@ function hasWatchVideoParam(parsed: URL): boolean {
   return parsed.pathname === "/watch" && v !== null && v !== "";
 }
 
+function hasPlaylistParam(parsed: URL): boolean {
+  const list = parsed.searchParams.get("list");
+  return (
+    (parsed.pathname === "/playlist" || parsed.pathname === "/watch") &&
+    list !== null &&
+    list !== ""
+  );
+}
+
 export function getYouTubeOEmbedUrl(rawUrl: string): string | null {
   const parsed = parseNormalizedUrl(rawUrl);
   if (!parsed) {
@@ -43,11 +52,12 @@ export function getYouTubeOEmbedUrl(rawUrl: string): string | null {
   const host = parsed.hostname.toLowerCase();
   let matched = false;
   if (host === "music.youtube.com") {
-    matched = hasWatchVideoParam(parsed);
+    matched = hasWatchVideoParam(parsed) || hasPlaylistParam(parsed);
   } else if (host === "youtube.com" || host === "www.youtube.com" || host === "m.youtube.com") {
     const isWatch = hasWatchVideoParam(parsed);
+    const isPlaylist = hasPlaylistParam(parsed);
     const isShortsOrLive = /^\/(shorts|live)\/[^/]+$/.test(parsed.pathname);
-    matched = isWatch || isShortsOrLive;
+    matched = isWatch || isPlaylist || isShortsOrLive;
   } else if (host === "youtu.be") {
     matched = /^\/[^/]+$/.test(parsed.pathname);
   }
@@ -64,7 +74,7 @@ export function isYouTubeMusicUrl(rawUrl: string): boolean {
   return (
     parsed !== null &&
     parsed.hostname.toLowerCase() === "music.youtube.com" &&
-    hasWatchVideoParam(parsed)
+    (hasWatchVideoParam(parsed) || hasPlaylistParam(parsed))
   );
 }
 

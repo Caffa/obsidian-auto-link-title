@@ -28,6 +28,15 @@ describe("getYouTubeOEmbedUrl matching", () => {
     "https://www.youtube.com/live/dQw4w9WgXcQ",
     "https://youtu.be/dQw4w9WgXcQ?si=xyz",
     "www.youtube.com/watch?v=dQw4w9WgXcQ",
+    "https://music.youtube.com/playlist?list=PL123",
+    "https://music.youtube.com/playlist?list=PL123&si=abc123XYZ",
+    "https://www.youtube.com/playlist?list=PL123",
+    "https://www.youtube.com/playlist?list=PL123&si=abc123XYZ&hl=en",
+    "https://m.youtube.com/playlist?list=PL123",
+    "https://music.youtube.com/watch?v=&list=PL123",
+    "https://www.youtube.com/watch?v=&list=PL123",
+    "https://www.youtube.com/watch?v=dQw4w9WgXcQ&list=PL123",
+    "https://music.youtube.com/watch?v=dQw4w9WgXcQ&list=PL123",
   ];
 
   for (const url of mustMatch) {
@@ -53,7 +62,6 @@ describe("getYouTubeOEmbedUrl matching", () => {
 
   const mustBeNull = [
     "https://example.com/article",
-    "https://music.youtube.com/playlist?list=PL123",
     "https://music.youtube.com/",
     "https://music.youtube.com/watch?si=only",
     "https://evil.com/music.youtube.com/watch?v=dQw4w9WgXcQ",
@@ -62,6 +70,13 @@ describe("getYouTubeOEmbedUrl matching", () => {
     "https://youtube.com:8443/watch?v=dQw4w9WgXcQ",
     "https://youtu.be/a/b",
     "not a valid url",
+    "https://www.youtube.com/playlist",
+    "https://www.youtube.com/playlist?list=",
+    "https://www.youtube.com/playlist?list=&foo=1",
+    "https://music.youtube.com/playlist?si=only",
+    "https://www.youtube.com/watch?v=&list=",
+    "https://www.youtube.com/@RickAstleyYT/playlists",
+    "https://www.youtube.com/results?search_query=playlist",
   ];
 
   for (const url of mustBeNull) {
@@ -109,6 +124,32 @@ describe("getYouTubeOEmbedTitle with mock fetcher", () => {
     };
     await getYouTubeOEmbedTitle(url, fetcher);
     assert.equal(received, getYouTubeOEmbedUrl(url));
+  });
+
+  test("playlist URL returns mocked playlist title via oEmbed endpoint", async () => {
+    const url = "https://music.youtube.com/playlist?list=PL123";
+    let received = null;
+    const fetcher = async (endpoint) => {
+      received = endpoint;
+      return { status: 200, json: { title: "My Playlist" } };
+    };
+    const title = await getYouTubeOEmbedTitle(url, fetcher);
+    assert.equal(title, "My Playlist");
+    assert.equal(received, getYouTubeOEmbedUrl(url));
+  });
+
+  test("invalid playlist id (oEmbed 400) returns empty", async () => {
+    let calls = 0;
+    const fetcher = async () => {
+      calls += 1;
+      return { status: 400, text: "Bad Request" };
+    };
+    const title = await getYouTubeOEmbedTitle(
+      "https://music.youtube.com/playlist?list=NOT_A_REAL_PLAYLIST_ID",
+      fetcher
+    );
+    assert.equal(title, "");
+    assert.equal(calls, 1);
   });
 
   test("200 with response.json happy path returns title", async () => {
@@ -199,6 +240,9 @@ describe("isYouTubeMusicUrl", () => {
     "https://music.youtube.com/watch?v=dQw4w9WgXcQ&si=abc123XYZ",
     "https://music.youtube.com/watch?feature=share&v=dQw4w9WgXcQ",
     "music.youtube.com/watch?v=dQw4w9WgXcQ",
+    "https://music.youtube.com/playlist?list=PL123",
+    "https://music.youtube.com/playlist?list=PL123&si=abc123XYZ",
+    "https://music.youtube.com/watch?v=&list=PL123",
   ];
 
   for (const url of truthy) {
@@ -212,7 +256,10 @@ describe("isYouTubeMusicUrl", () => {
     "https://m.youtube.com/watch?v=dQw4w9WgXcQ",
     "https://youtu.be/dQw4w9WgXcQ",
     "https://www.youtube.com/shorts/dQw4w9WgXcQ",
-    "https://music.youtube.com/playlist?list=PL123",
+    "https://www.youtube.com/playlist?list=PL123",
+    "https://m.youtube.com/playlist?list=PL123",
+    "https://music.youtube.com/playlist?si=only",
+    "https://music.youtube.com/playlist?list=",
     "https://music.youtube.com/",
     "https://music.youtube.com/watch?si=only",
     "https://example.com/watch?v=dQw4w9WgXcQ",
@@ -247,6 +294,24 @@ describe("formatMusicTitle", () => {
     assert.equal(formatMusicTitle(title, "emoji", false), title);
     assert.equal(formatMusicTitle(title, "none", false), title);
   });
+
+  test("music playlist URL is prefixed per mode", () => {
+    const playlistUrl = "https://music.youtube.com/playlist?list=PL123";
+    const isMusic = isYouTubeMusicUrl(playlistUrl);
+    assert.equal(isMusic, true);
+    assert.equal(formatMusicTitle(title, "text", isMusic), `Music - ${title}`);
+    assert.equal(formatMusicTitle(title, "emoji", isMusic), `🎵 ${title}`);
+    assert.equal(formatMusicTitle(title, "none", isMusic), title);
+  });
+
+  test("www playlist URL is never prefixed in any mode", () => {
+    const playlistUrl = "https://www.youtube.com/playlist?list=PL123";
+    const isMusic = isYouTubeMusicUrl(playlistUrl);
+    assert.equal(isMusic, false);
+    assert.equal(formatMusicTitle(title, "text", isMusic), title);
+    assert.equal(formatMusicTitle(title, "emoji", isMusic), title);
+    assert.equal(formatMusicTitle(title, "none", isMusic), title);
+  });
 });
 
 describe("getYouTubeOEmbedTitle live network", { skip: process.env.SKIP_NETWORK === "1" }, () => {
@@ -270,6 +335,15 @@ describe("getYouTubeOEmbedTitle live network", { skip: process.env.SKIP_NETWORK 
       fetcher
     );
     assert.match(title, /GANGNAM STYLE/i);
+    assert.notEqual(title, "YouTube Music");
+  });
+
+  test("music.youtube.com playlist link returns real playlist title", async () => {
+    const title = await getYouTubeOEmbedTitle(
+      "https://music.youtube.com/playlist?list=PL2MI040U_GXqdg8fbLDBO6tJXX7tS9dxa",
+      fetcher
+    );
+    assert.match(title, /Official Videos/i);
     assert.notEqual(title, "YouTube Music");
   });
 });
