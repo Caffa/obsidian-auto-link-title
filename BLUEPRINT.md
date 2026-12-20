@@ -22,6 +22,8 @@ discord_channel: https://discord.com/channels/1486966847810043924/15816860151675
 
 Playlist URLs (`www`/`m`/`music.youtube.com/playlist?list=`, plus the `/watch?v=&list=` empty-v shape) now resolve through YouTube oEmbed instead of the Electron scraper that raced YT Music's SPA ("YouTube Music" / "undefined - YouTube"); endpoint verified 200 with the playlist title for valid public IDs, invalid/private → 400/403 → scraper fallback unchanged. `/watch?v=ID&list=` still passes through verbatim so oEmbed returns the video title; `isYouTubeMusicUrl` now covers YTM playlists so `musicPrefix` applies. 25 tests added (73 pass offline, 76 with network); commit c46303a pushed; analytic review PASS, deep review skipped.
 
+- 2026-12-20: playlist oEmbed fix deployed to all five vaults (ZettelPublish, Journal, SupremeVault-2026, Novel-Writing, TestPlugin) — clean-replace with data.json preserved (byte-identical), checksums verified; new main.js cksum `1447147510 77650` / md5 `81ca2cd4a47e7ef7317b1d0974da529d` (differs from 1.6.0 baseline b1a70c90 because it includes c46303a); manifest still 1.6.0; deployed build verified to contain hasPlaylistParam. Open vaults need a plugin reload/restart.
+
 ### 2026-12-14 — 1.6.0: music prefix feature
 
 Added `musicPrefix` setting (`Music - ` default / `🎵 ` / `None`) applied only to `music.youtube.com` titles via new `isYouTubeMusicUrl` + `formatMusicTitle` helpers; released [1.6.0](https://github.com/Caffa/obsidian-auto-link-title/releases/tag/1.6.0) and clean-deployed to all five vaults (checksum `b1a70c90`, 50/50 tests incl. live fetches, analytic review SHIP). Requires an Obsidian restart to load.
