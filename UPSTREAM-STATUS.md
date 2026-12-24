@@ -6,7 +6,7 @@ Upstream (zolrath/obsidian-auto-link-title) is abandoned: this fork no longer ch
 - Last upstream commit: 6b9da36, 2024-12-15, "Merge pull request #131 from tofujlg/main"
 - Last upstream release: 1.5.5 (2024-12-04)
 - Last verified: 2026-12-24
-- Divergence: 14 commits ahead, 0 behind upstream/main
+- Divergence: 14 commits ahead, 0 behind upstream/main at verification time (2026-12-24, before this audit's own commits; the count grows with each fork commit — run the re-check command below for the live number)
 
 ## Decision
 

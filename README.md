@@ -13,7 +13,7 @@ This plugin was created by [zolrath](https://github.com/zolrath/obsidian-auto-li
 - **YouTube Music links** — real track titles with an optional configurable prefix, default `Music - `, alternatives `🎵` or none, setting "YouTube Music title prefix" (40715fb, 80e4dbf).
 - **Playlist titles** — youtube.com and music.youtube.com playlist links resolve to the playlist name instead of "YouTube Music" or "undefined - YouTube" (c46303a).
 - **Stricter link matching** — fewer false matches and less console noise (a286be8).
-- **Under the hood** — test suite via `npm test`, typings pinned to obsidian 1.16.0, fork maintainer credit (537e501, c4f664e, 9c217b1, 93e7af0).
+- **Under the hood** — test suite via `npm test`, typings pinned to obsidian 1.16.0, fork maintainer credit (537e501, c4f664e, e328c25, 9c217b1, 93e7af0).
 
 ### Automatically Title New Links
 This plugin automatically fetches the webpage to extract link titles when they're pasted, creating a markdown link with the correct title set.
